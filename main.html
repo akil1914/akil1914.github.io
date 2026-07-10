@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Bachelor Mess Management</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f2f2f2;
+    padding:20px;
+}
+
+
+.container{
+
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 0 10px #ccc;
+
+}
+
+
+h1{
+    text-align:center;
+}
+
+
+input,button{
+
+    padding:10px;
+    margin:5px;
+    border-radius:5px;
+    border:1px solid #ccc;
+
+}
+
+
+button{
+
+    cursor:pointer;
+    background:#198754;
+    color:white;
+    border:none;
+
+}
+
+
+button:hover{
+
+    opacity:.8;
+
+}
+
+
+.delete{
+
+    background:red;
+
+}
+
+
+table{
+
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+
+}
+
+
+th,td{
+
+    border:1px solid #ccc;
+    padding:10px;
+    text-align:center;
+
+}
+
+
+th{
+
+    background:#222;
+    color:white;
+
+}
+
+
+.green{
+
+    color:green;
+    font-weight:bold;
+
+}
+
+
+.red{
+
+    color:red;
+    font-weight:bold;
+
+}
+
+
+.summary{
+
+    background:#eee;
+    padding:15px;
+    margin-top:20px;
+    border-radius:10px;
+
+}
+
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h1>
+🏠 Bachelor Mess Management
+</h1>
+
+
+
+<label>Month</label>
+
+<input type="month" id="month">
+
+
+
+<br>
+
+
+<label>Gas Bill</label>
+
+<input type="number" id="gas" value="0">
+
+
+<label>Basa Vara</label>
+<input type="number" id="basa" value="0">
+
+
+
+<label>Electricity Bill</label>
+
+<input type="number" id="electricity" value="0">
+
+
+
+<hr>
+
+
+
+<h3>Add Member</h3>
+
+
+<input type="text" id="name" placeholder="Member Name">
+
+
+<input type="number" id="meal" placeholder="Total Meal">
+
+
+<input type="number" id="market" placeholder="Market Amount">
+
+
+<button onclick="addMember()">
+Add Member
+</button>
+
+
+
+<table>
+
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+
+<th>Meal</th>
+
+<th>Market</th>
+
+<th>Action</th>
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody id="memberTable">
+
+
+</tbody>
+
+
+
+</table>
+
+
+
+
+<br>
+
+
+
+<button onclick="calculate()">
+
+Calculate
+
+</button>
+
+
+
+<button onclick="saveData()">
+
+Save
+
+</button>
+
+
+
+<button class="delete" onclick="clearData()">
+
+Clear
+
+</button>
+
+
+
+
+<div class="summary" id="summary">
+
+
+</div>
+
+
+
+
+<h2>
+Result
+</h2>
+
+
+
+<table>
+
+
+<thead>
+
+
+<tr>
+
+<th>Name</th>
+<th>Meal</th>
+<th>Market</th>
+<th>Meal Cost</th>
+<th>Gas</th>
+<th>Electricity</th>
+<th>Basa Vara</th>
+<th>Total Cost</th>
+<th>Balance</th>
+<th>Status</th>
+
+
+</tr>
+
+
+</thead>
+
+
+
+<tbody id="result">
+
+
+</tbody>
+
+
+
+</table>
+
+
+
+
+</div>
+
+
+
+
+
+<script>
+
+
+let members=[];
+
+
+
+window.onload=function(){
+
+
+let data=localStorage.getItem("messData");
+
+
+
+if(data){
+
+
+let obj=JSON.parse(data);
+
+
+members=obj.members || [];
+
+
+document.getElementById("gas").value=obj.gas || 0;
+
+
+document.getElementById("electricity").value=obj.electricity || 0;
+
+
+document.getElementById("month").value=obj.month || "";
+
+
+}
+
+
+
+showMembers();
+
+
+
+};
+
+
+
+
+
+function addMember(){
+
+
+let name=document.getElementById("name").value;
+
+
+let meal=document.getElementById("meal").value;
+
+
+let market=document.getElementById("market").value;
+
+
+
+if(name==""){
+
+alert("Enter Member Name");
+
+return;
+
+}
+
+
+
+
+members.push({
+
+name:name,
+
+meal:Number(meal),
+
+market:Number(market)
+
+});
+
+
+
+
+showMembers();
+
+
+
+document.getElementById("name").value="";
+
+document.getElementById("meal").value="";
+
+document.getElementById("market").value="";
+
+
+
+}
+
+
+
+
+function showMembers(){
+
+
+let html="";
+
+
+
+members.forEach((m,i)=>{
+
+
+html+=`
+
+<tr>
+
+<td>${m.name}</td>
+
+<td>${m.meal}</td>
+
+<td>${m.market}</td>
+
+
+<td>
+
+<button class="delete" onclick="removeMember(${i})">
+
+Delete
+
+</button>
+
+
+</td>
+
+
+</tr>
+
+
+`;
+
+
+});
+
+
+
+document.getElementById("memberTable").innerHTML=html;
+
+
+
+}
+
+
+
+
+function removeMember(i){
+
+
+members.splice(i,1);
+
+
+showMembers();
+
+
+}
+
+
+
+
+function calculate(){
+
+
+let totalMeal=0;
+
+let totalMarket=0;
+
+
+
+members.forEach(m=>{
+
+
+totalMeal += m.meal;
+
+
+totalMarket += m.market;
+
+
+});
+
+
+
+let gas=Number(document.getElementById("gas").value);
+
+let electricity=Number(document.getElementById("electricity").value);
+
+let basa=Number(document.getElementById("basa").value);
+
+
+let extraCost = gas + electricity + basa;
+
+
+let mealCost = m.meal * mealRate;
+
+
+let extraPerMember = extraCost / members.length;
+
+
+let totalCost = mealCost + extraPerMember;
+
+
+let balance = m.market - totalCost;
+
+
+
+let result="";
+
+
+
+members.forEach(m=>{
+
+
+let cost=m.meal*mealRate;
+
+
+let balance=m.market-cost;
+
+
+
+let status="";
+
+
+let color="";
+
+
+
+if(balance>0){
+
+
+status="Receive 🟢";
+
+color="green";
+
+
+}
+
+else if(balance<0){
+
+
+status="Pay 🔴";
+
+color="red";
+
+
+}
+
+else{
+
+
+status="Settled";
+
+
+}
+
+
+
+
+result+=`
+
+<tr>
+
+<td>${m.name}</td>
+
+<td>${m.meal}</td>
+
+<td>${m.market}</td>
+
+<td>${mealCost.toFixed(2)}</td>
+
+<td>${(gas/members.length).toFixed(2)}</td>
+
+<td>${(electricity/members.length).toFixed(2)}</td>
+
+<td>${(basa/members.length).toFixed(2)}</td>
+
+<td>${totalCost.toFixed(2)}</td>
+
+<td class="${color}">
+${balance.toFixed(2)}
+</td>
+
+<td class="${color}">
+${status}
+</td>
+
+</tr>
+
+`;
+
+
+});
+
+
+
+
+document.getElementById("result").innerHTML=result;
+
+
+
+document.getElementById("summary").innerHTML=`
+
+<h3>Monthly Summary</h3>
+
+Total Meal : ${totalMeal}<br>
+
+Total Market : ${totalMarket} ৳<br>
+
+Gas : ${gas} ৳<br>
+
+Electricity : ${electricity} ৳<br>
+
+Total Expense : ${totalExpense} ৳<br>
+
+Meal Rate : ${mealRate.toFixed(2)} ৳
+
+`;
+
+
+
+}
+
+
+
+
+
+function saveData(){
+
+
+
+let data={
+
+
+month:document.getElementById("month").value,
+
+
+gas:document.getElementById("gas").value,
+
+
+electricity:document.getElementById("electricity").value,
+
+
+members:members
+
+
+};
+
+
+
+
+localStorage.setItem(
+
+"messData",
+
+JSON.stringify(data)
+
+);
+
+
+
+alert("Data Saved Successfully");
+
+
+}
+
+
+
+
+
+function clearData(){
+
+
+
+if(confirm("Delete All Data?")){
+
+
+localStorage.removeItem("messData");
+
+
+members=[];
+
+
+showMembers();
+
+
+document.getElementById("result").innerHTML="";
+
+
+document.getElementById("summary").innerHTML="";
+
+
+alert("All Data Cleared");
+
+
+}
+
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>
