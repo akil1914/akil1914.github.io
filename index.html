@@ -9,265 +9,216 @@
 <style>
 
 body{
-    font-family: Arial;
+    font-family:Arial;
     background:#f2f2f2;
     padding:20px;
 }
 
-
 .container{
-
-    max-width:1000px;
+    max-width:1100px;
     margin:auto;
     background:white;
     padding:20px;
     border-radius:15px;
     box-shadow:0 0 10px #ccc;
-
+    overflow-x:auto;
 }
-
 
 h1{
     text-align:center;
 }
 
-
 input,button{
-
     padding:10px;
     margin:5px;
     border-radius:5px;
     border:1px solid #ccc;
-
 }
 
-
 button{
-
     cursor:pointer;
     background:#198754;
     color:white;
     border:none;
-
 }
-
 
 button:hover{
-
     opacity:.8;
-
 }
-
 
 .delete{
-
     background:red;
-
 }
 
+.edit{
+    background:#0d6efd;
+}
 
 table{
-
     width:100%;
     border-collapse:collapse;
     margin-top:20px;
-
 }
 
-
 th,td{
-
     border:1px solid #ccc;
     padding:10px;
     text-align:center;
-
 }
-
 
 th{
-
     background:#222;
     color:white;
-
 }
-
 
 .green{
-
     color:green;
     font-weight:bold;
-
 }
-
 
 .red{
-
     color:red;
     font-weight:bold;
-
 }
 
-
 .summary{
-
     background:#eee;
     padding:15px;
     margin-top:20px;
     border-radius:10px;
+    line-height:1.8;
+}
+
+.bill-section{
+    background:#f8f9fa;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.member-section{
+    background:#f8f9fa;
+    padding:15px;
+    border-radius:10px;
+}
+
+@media(max-width:700px){
+
+    body{
+        padding:5px;
+    }
+
+    .container{
+        padding:10px;
+    }
+
+    input{
+        width:90%;
+        box-sizing:border-box;
+    }
+
+    table{
+        font-size:13px;
+    }
+
+    th,td{
+        padding:7px;
+        white-space:nowrap;
+    }
 
 }
 
-
 </style>
-
 
 </head>
 
-
 <body>
-
 
 <div class="container">
 
+<h1>🏠 Bachelor Mess Management</h1>
 
-<h1>
-🏠 Bachelor Mess Management
-</h1>
+<div class="bill-section">
 
-
+<h3>Monthly Information</h3>
 
 <label>Month</label>
-
 <input type="month" id="month">
-
-
 
 <br>
 
-
 <label>Gas Bill</label>
-
 <input type="number" id="gas" value="0">
-
 
 <label>Basa Vara</label>
 <input type="number" id="basa" value="0">
 
-
-
 <label>Electricity Bill</label>
-
 <input type="number" id="electricity" value="0">
 
+</div>
 
 
-<hr>
-
-
+<div class="member-section">
 
 <h3>Add Member</h3>
 
-
 <input type="text" id="name" placeholder="Member Name">
-
 
 <input type="number" id="meal" placeholder="Total Meal">
 
-
 <input type="number" id="market" placeholder="Market Amount">
-
 
 <button onclick="addMember()">
 Add Member
 </button>
 
 
-
 <table>
-
 
 <thead>
 
 <tr>
-
 <th>Name</th>
-
 <th>Meal</th>
-
 <th>Market</th>
-
 <th>Action</th>
-
 </tr>
-
 
 </thead>
 
-
-
-<tbody id="memberTable">
-
-
-</tbody>
-
-
+<tbody id="memberTable"></tbody>
 
 </table>
-
-
-
-
-<br>
-
-
-
-<button onclick="calculate()">
-
-Calculate
-
-</button>
-
-
-
-<button onclick="saveData()">
-
-Save
-
-</button>
-
-
-
-<button class="delete" onclick="clearData()">
-
-Clear
-
-</button>
-
-
-
-
-<div class="summary" id="summary">
-
 
 </div>
 
 
+<br>
+
+<button onclick="calculate()">
+Calculate
+</button>
+
+<button onclick="saveData()">
+Save
+</button>
+
+<button class="delete" onclick="clearData()">
+Clear
+</button>
 
 
-<h2>
-Result
-</h2>
+<div class="summary" id="summary"></div>
 
 
+<h2>Result</h2>
 
 <table>
 
-
 <thead>
 
-
 <tr>
-
 <th>Name</th>
 <th>Meal</th>
 <th>Market</th>
@@ -278,442 +229,468 @@ Result
 <th>Total Cost</th>
 <th>Balance</th>
 <th>Status</th>
-
-
 </tr>
-
 
 </thead>
 
-
-
-<tbody id="result">
-
-
-</tbody>
-
-
+<tbody id="result"></tbody>
 
 </table>
-
-
-
 
 </div>
 
 
-
-
-
 <script>
 
-
-let members=[];
-
+let members = [];
 
 
-window.onload=function(){
+// ============================
+// LOAD SAVED DATA
+// ============================
 
+window.onload = function(){
 
-let data=localStorage.getItem("messData");
+    let data = localStorage.getItem("messData");
 
+    if(data){
 
+        let obj = JSON.parse(data);
 
-if(data){
+        members = obj.members || [];
 
+        document.getElementById("gas").value =
+            obj.gas || 0;
 
-let obj=JSON.parse(data);
+        document.getElementById("electricity").value =
+            obj.electricity || 0;
 
+        document.getElementById("basa").value =
+            obj.basa || 0;
 
-members=obj.members || [];
+        document.getElementById("month").value =
+            obj.month || "";
 
+    }
 
-document.getElementById("gas").value=obj.gas || 0;
-
-
-document.getElementById("electricity").value=obj.electricity || 0;
-
-
-document.getElementById("month").value=obj.month || "";
-
-
-}
-
-
-
-showMembers();
-
-
+    showMembers();
 
 };
 
 
-
-
+// ============================
+// ADD MEMBER
+// ============================
 
 function addMember(){
 
+    let name =
+        document.getElementById("name").value.trim();
 
-let name=document.getElementById("name").value;
+    let meal =
+        Number(document.getElementById("meal").value);
+
+    let market =
+        Number(document.getElementById("market").value);
 
 
-let meal=document.getElementById("meal").value;
+    if(name === ""){
+
+        alert("Enter Member Name");
+
+        return;
+
+    }
 
 
-let market=document.getElementById("market").value;
+    if(meal <= 0){
+
+        alert("Enter valid Meal");
+
+        return;
+
+    }
 
 
+    if(market < 0){
 
-if(name==""){
+        alert("Enter valid Market Amount");
 
-alert("Enter Member Name");
+        return;
 
-return;
+    }
+
+
+    members.push({
+
+        name:name,
+
+        meal:meal,
+
+        market:market
+
+    });
+
+
+    showMembers();
+
+
+    document.getElementById("name").value = "";
+
+    document.getElementById("meal").value = "";
+
+    document.getElementById("market").value = "";
 
 }
 
 
-
-
-members.push({
-
-name:name,
-
-meal:Number(meal),
-
-market:Number(market)
-
-});
-
-
-
-
-showMembers();
-
-
-
-document.getElementById("name").value="";
-
-document.getElementById("meal").value="";
-
-document.getElementById("market").value="";
-
-
-
-}
-
-
-
+// ============================
+// SHOW MEMBERS
+// ============================
 
 function showMembers(){
 
-
-let html="";
-
+    let html = "";
 
 
-members.forEach((m,i)=>{
+    members.forEach((m,i)=>{
+
+        html += `
+
+        <tr>
+
+            <td>${m.name}</td>
+
+            <td>${m.meal}</td>
+
+            <td>${m.market.toFixed(2)} ৳</td>
+
+            <td>
+
+                <button
+                    class="delete"
+                    onclick="removeMember(${i})">
+                    Delete
+                </button>
+
+            </td>
+
+        </tr>
+
+        `;
+
+    });
 
 
-html+=`
-
-<tr>
-
-<td>${m.name}</td>
-
-<td>${m.meal}</td>
-
-<td>${m.market}</td>
-
-
-<td>
-
-<button class="delete" onclick="removeMember(${i})">
-
-Delete
-
-</button>
-
-
-</td>
-
-
-</tr>
-
-
-`;
-
-
-});
-
-
-
-document.getElementById("memberTable").innerHTML=html;
-
-
+    document.getElementById("memberTable").innerHTML =
+        html;
 
 }
 
 
-
+// ============================
+// REMOVE MEMBER
+// ============================
 
 function removeMember(i){
 
+    members.splice(i,1);
 
-members.splice(i,1);
-
-
-showMembers();
-
+    showMembers();
 
 }
 
 
-
+// ============================
+// CALCULATE
+// ============================
 
 function calculate(){
 
+    if(members.length === 0){
 
-let totalMeal=0;
+        alert("Please add at least one member.");
 
-let totalMarket=0;
+        return;
 
-
-
-members.forEach(m=>{
-
-
-totalMeal += m.meal;
+    }
 
 
-totalMarket += m.market;
+    let totalMeal = 0;
+
+    let totalMarket = 0;
 
 
-});
+    members.forEach(m=>{
+
+        totalMeal += Number(m.meal);
+
+        totalMarket += Number(m.market);
+
+    });
 
 
+    let gas =
+        Number(document.getElementById("gas").value) || 0;
 
-let gas=Number(document.getElementById("gas").value);
+    let electricity =
+        Number(document.getElementById("electricity").value) || 0;
 
-let electricity=Number(document.getElementById("electricity").value);
-
-let basa=Number(document.getElementById("basa").value);
-
-
-let extraCost = gas + electricity + basa;
-
-
-let mealCost = m.meal * mealRate;
+    let basa =
+        Number(document.getElementById("basa").value) || 0;
 
 
-let extraPerMember = extraCost / members.length;
+    let extraCost =
+        gas + electricity + basa;
 
 
-let totalCost = mealCost + extraPerMember;
+    let totalExpense =
+        totalMarket + extraCost;
 
 
-let balance = m.market - totalCost;
+    if(totalMeal <= 0){
+
+        alert("Total meal cannot be zero.");
+
+        return;
+
+    }
 
 
-
-let result="";
-
-
-
-members.forEach(m=>{
+    // Meal Rate
+    let mealRate =
+        totalExpense / totalMeal;
 
 
-let cost=m.meal*mealRate;
+    // Per member extra cost
+    let gasPerMember =
+        gas / members.length;
+
+    let electricityPerMember =
+        electricity / members.length;
+
+    let basaPerMember =
+        basa / members.length;
 
 
-let balance=m.market-cost;
+    let result = "";
 
 
+    members.forEach(m=>{
 
-let status="";
-
-
-let color="";
-
-
-
-if(balance>0){
+        // Meal cost
+        let mealCost =
+            m.meal * mealRate;
 
 
-status="Receive 🟢";
+        // Extra costs
+        let extraPerMember =
+            gasPerMember +
+            electricityPerMember +
+            basaPerMember;
 
-color="green";
 
+        // Total cost
+        let totalCost =
+            mealCost + extraPerMember;
+
+
+        // Balance
+        let balance =
+            m.market - totalCost;
+
+
+        let status = "";
+
+        let color = "";
+
+
+        if(balance > 0){
+
+            status = "Receive 🟢";
+
+            color = "green";
+
+        }
+
+        else if(balance < 0){
+
+            status = "Pay 🔴";
+
+            color = "red";
+
+        }
+
+        else{
+
+            status = "Settled";
+
+        }
+
+
+        result += `
+
+        <tr>
+
+            <td>${m.name}</td>
+
+            <td>${m.meal}</td>
+
+            <td>${m.market.toFixed(2)} ৳</td>
+
+            <td>${mealCost.toFixed(2)} ৳</td>
+
+            <td>${gasPerMember.toFixed(2)} ৳</td>
+
+            <td>${electricityPerMember.toFixed(2)} ৳</td>
+
+            <td>${basaPerMember.toFixed(2)} ৳</td>
+
+            <td>${totalCost.toFixed(2)} ৳</td>
+
+            <td class="${color}">
+                ${balance.toFixed(2)} ৳
+            </td>
+
+            <td class="${color}">
+                ${status}
+            </td>
+
+        </tr>
+
+        `;
+
+    });
+
+
+    document.getElementById("result").innerHTML =
+        result;
+
+
+    // ============================
+    // SUMMARY
+    // ============================
+
+    document.getElementById("summary").innerHTML = `
+
+        <h3>📊 Monthly Summary</h3>
+
+        <b>Total Member:</b>
+        ${members.length}
+
+        <br>
+
+        <b>Total Meal:</b>
+        ${totalMeal}
+
+        <br>
+
+        <b>Total Market:</b>
+        ${totalMarket.toFixed(2)} ৳
+
+        <br>
+
+        <b>Gas:</b>
+        ${gas.toFixed(2)} ৳
+
+        <br>
+
+        <b>Electricity:</b>
+        ${electricity.toFixed(2)} ৳
+
+        <br>
+
+        <b>Basa Vara:</b>
+        ${basa.toFixed(2)} ৳
+
+        <br>
+
+        <b>Total Expense:</b>
+        ${totalExpense.toFixed(2)} ৳
+
+        <br>
+
+        <b>Meal Rate:</b>
+        ${mealRate.toFixed(2)} ৳
+
+    `;
 
 }
 
-else if(balance<0){
 
-
-status="Pay 🔴";
-
-color="red";
-
-
-}
-
-else{
-
-
-status="Settled";
-
-
-}
-
-
-
-
-result+=`
-
-<tr>
-
-<td>${m.name}</td>
-
-<td>${m.meal}</td>
-
-<td>${m.market}</td>
-
-<td>${mealCost.toFixed(2)}</td>
-
-<td>${(gas/members.length).toFixed(2)}</td>
-
-<td>${(electricity/members.length).toFixed(2)}</td>
-
-<td>${(basa/members.length).toFixed(2)}</td>
-
-<td>${totalCost.toFixed(2)}</td>
-
-<td class="${color}">
-${balance.toFixed(2)}
-</td>
-
-<td class="${color}">
-${status}
-</td>
-
-</tr>
-
-`;
-
-
-});
-
-
-
-
-document.getElementById("result").innerHTML=result;
-
-
-
-document.getElementById("summary").innerHTML=`
-
-<h3>Monthly Summary</h3>
-
-Total Meal : ${totalMeal}<br>
-
-Total Market : ${totalMarket} ৳<br>
-
-Gas : ${gas} ৳<br>
-
-Electricity : ${electricity} ৳<br>
-
-Total Expense : ${totalExpense} ৳<br>
-
-Meal Rate : ${mealRate.toFixed(2)} ৳
-
-`;
-
-
-
-}
-
-
-
-
+// ============================
+// SAVE DATA
+// ============================
 
 function saveData(){
 
+    let data = {
+
+        month:
+            document.getElementById("month").value,
+
+        gas:
+            document.getElementById("gas").value,
+
+        electricity:
+            document.getElementById("electricity").value,
+
+        basa:
+            document.getElementById("basa").value,
+
+        members:
+            members
+
+    };
 
 
-let data={
+    localStorage.setItem(
+        "messData",
+        JSON.stringify(data)
+    );
 
 
-month:document.getElementById("month").value,
-
-
-gas:document.getElementById("gas").value,
-
-
-electricity:document.getElementById("electricity").value,
-
-
-members:members
-
-
-};
-
-
-
-
-localStorage.setItem(
-
-"messData",
-
-JSON.stringify(data)
-
-);
-
-
-
-alert("Data Saved Successfully");
-
+    alert("Data Saved Successfully");
 
 }
 
 
-
-
+// ============================
+// CLEAR DATA
+// ============================
 
 function clearData(){
 
+    if(confirm("Delete All Data?")){
+
+        localStorage.removeItem("messData");
+
+        members = [];
 
 
-if(confirm("Delete All Data?")){
+        showMembers();
 
 
-localStorage.removeItem("messData");
+        document.getElementById("result").innerHTML = "";
+
+        document.getElementById("summary").innerHTML = "";
+
+        document.getElementById("month").value = "";
+
+        document.getElementById("gas").value = 0;
+
+        document.getElementById("electricity").value = 0;
+
+        document.getElementById("basa").value = 0;
 
 
-members=[];
+        alert("All Data Cleared");
 
-
-showMembers();
-
-
-document.getElementById("result").innerHTML="";
-
-
-document.getElementById("summary").innerHTML="";
-
-
-alert("All Data Cleared");
-
+    }
 
 }
-
-
-
-}
-
-
 
 </script>
-
 
 </body>
 
